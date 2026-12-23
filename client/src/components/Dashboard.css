@@ -1,0 +1,34 @@
+.dashboard-content{
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px;
+  box-sizing: border-box;
+}
+
+.dashboard-heading{
+  margin-bottom: 28px;
+}
+
+.dashboard-heading h1{
+  font-size: 26px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.dashboard-heading p{
+  font-size: 14px;
+  color: #64748b;
+}
+
+/* Responsive layout */
+@media (max-width: 768px){
+  .dashboard-content{
+    padding: 20px 16px;
+  }
+
+  .dashboard-heading h1{
+    font-size: 22px;
+  }
+}
