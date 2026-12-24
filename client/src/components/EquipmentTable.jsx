@@ -86,8 +86,8 @@ function EquipmentTable({equipment,onEdit,onDelete}) {
                         </tr>
                     )}
                     {filteredEquipment.map((item) => (
-                        <tr key={item.id}>
-                            <td>{item.id}</td>
+                        <tr key={item._id}>
+                            <td>{item.equipmentId}</td>
                             <td>{item.name}</td>
                             <td>{item.type}</td>
                             <td>
@@ -95,10 +95,10 @@ function EquipmentTable({equipment,onEdit,onDelete}) {
                                     {item.status}
                                 </span>
                             </td>
-                            <td>{item.updatedAt}</td>
+                            <td>{new Date(item.updatedAt).toLocaleDateString()}</td>
                             <td>
                                 <button onClick={() => onEdit(item)}>Edit</button>
-                                <button onClick={() => onDelete(item.id)}>Delete</button>
+                                <button onClick={() => onDelete(item._id)}>Delete</button>
                             </td>
                         </tr>
                     ))}

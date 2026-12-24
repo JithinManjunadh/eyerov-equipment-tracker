@@ -2,14 +2,17 @@ import { useState } from "react";
 import "./EquipmentModal.css";
 
 function EquipmentModal({onClose,onAddEquipment,onUpdateEquipment,editingEquipment}){
+    
     const [formData, setFormData] = useState(
         editingEquipment || {
+            equipmentId: "",
             name:"",
             type:"",
             status:"Operational",
             notes:""
         }
     );
+
     function handleSubmit(e){
         
         e.preventDefault();
@@ -27,13 +30,8 @@ function EquipmentModal({onClose,onAddEquipment,onUpdateEquipment,editingEquipme
         } else {
             const newEquipment = {
                 ...formData,
-                id: `EQ-${Date.now()}`,
-                updatedAt: new Date().toLocaleDateString("en-US", {
-                month: "short",
-                day: "2-digit",
-                year: "numeric",
-            })
-        };
+
+            };
 
         onAddEquipment(newEquipment);
         }
@@ -51,6 +49,20 @@ function EquipmentModal({onClose,onAddEquipment,onUpdateEquipment,editingEquipme
                 </div>
 
                 <form onSubmit={handleSubmit}>
+                    <div className="form-group">
+                        <label>Equipment ID:</label>
+                        <input
+                            type="text"
+                            placeholder="e.g. ROV-005"
+                            value={formData.equipmentId}
+                            onChange={(e) =>
+                                setFormData({ ...formData, equipmentId: e.target.value })
+                            }
+                            required
+                            disabled={!!editingEquipment}
+                        />
+                    </div>
+
                     <div className="form-group">
                         <label>Equipment Name:</label>
                         <input type="text" placeholder="Enter equipment name" value={formData.name} onChange={(e) => 
