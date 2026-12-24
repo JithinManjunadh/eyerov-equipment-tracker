@@ -14,6 +14,10 @@ const getEquipment = async(req, res) => {
 const addEquipment = async(req,res)=> {
     try{
         const equipment = await Equipment.create(req.body);
+
+        const io = req.app.get("io");
+        io.emit("equipmentAdded",equipment);
+
         res.status(201).json(equipment);
     }catch(error){
         res.status(400).json({message:error.message});
@@ -32,6 +36,9 @@ const updateEquipment = async(req,res)=> {
             return res.status(404).json({message: "Equipment not found"});
         }
 
+        const io = req.app.get("io");
+        io.emit("equipmentUpdated",equipment);
+
         res.status(200).json(equipment);
     }catch(error){
         res.status(400).json({message:error.message});
@@ -46,6 +53,10 @@ const deleteEquipment = async(req,res) =>{
         if(!equipment){
             return json.status(404).json({message:"Equipment not found"});
         }
+ 
+        const io = req.app.get("io");
+        io.emit("equipmentDeleted",equipment._id);
+
         res.status(200).json({message:"Equipment deleted successfully"});
     }catch(error){
         res.status(400).json({message:error.message});

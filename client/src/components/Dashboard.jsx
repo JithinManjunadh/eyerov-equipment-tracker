@@ -2,7 +2,7 @@ import Stats from "./Stats";
 import EquipmentTable from "./EquipmentTable";
 import "./Dashboard.css";
 
-function Dashboard({equipment,onEdit,onDelete}) {
+function Dashboard({equipment,onEdit,onDelete,onStatusChange}) {
     return (
         <section className="dashboard-content">
 
@@ -13,7 +13,12 @@ function Dashboard({equipment,onEdit,onDelete}) {
 
             <Stats equipment={equipment} />
 
-            <EquipmentTable equipment={equipment} onEdit={onEdit} onDelete={onDelete}/>
+            <EquipmentTable
+                equipment={equipment}
+                onEdit={onEdit}
+                onDelete={onDelete}
+                onStatusChange={onStatusChange}
+            />
 
         </section>
     )

@@ -33,6 +33,8 @@ async function startServer(){
             origin: "http://localhost:5173"
         }
     });
+    
+    app.set("io", io);
 
     io.on("connection",(socket)=>{
         console.log("A client connected:", socket.id);

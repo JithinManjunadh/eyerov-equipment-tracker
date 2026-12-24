@@ -8,58 +8,46 @@ import EquipmentModal from './components/EquipmentModal';
 function App() {
   const [showModal, setShowModal] = useState(false);
   const [equipment, setEquipment] = useState([]);
-  // const [equipment, setEquipment] = useState([
-  //   {
-  //     id: "ROV-004",
-  //     name: "TUNA ROV Unit #04",
-  //     type: "ROV",
-  //     status: "Deployed",
-  //     updatedAt: "Dec 22, 2026",
-  //   },
-  //   {
-  //     id: "TTH-150",
-  //     name: "Fiber Optic Tether 150m",
-  //     type: "Tether",
-  //     status: "Operational",
-  //     updatedAt: "Dec 22, 2026",
-  //   },
-  //   {
-  //     id: "SON-102",
-  //     name: "Multibeam Sonar Module",
-  //     type: "Sonar",
-  //     status: "Operational",
-  //     updatedAt: "Dec 21, 2026",
-  //   },
-  //   {
-  //     id: "BAT-202",
-  //     name: "Li-Ion Battery Pack B2",
-  //     type: "Battery",
-  //     status: "Maintenance",
-  //     updatedAt: "Dec 20, 2026",
-  //   },
-  //   {
-  //     id: "SNS-309",
-  //     name: "DVL Velocity Sensor",
-  //     type: "Sensor",
-  //     status: "Deployed",
-  //     updatedAt: "Dec 22, 2026",
-  //   },
-  //   {
-  //     id: "CAM-401",
-  //     name: "HD Low-Light Camera Array",
-  //     type: "Camera",
-  //     status: "Offline",
-  //     updatedAt: "Dec 19, 2026",
-  //   },
-  // ]);
   const [editingEquipment, setEditingEquipment] = useState(null);
+  const [isConnected, setIsConnected] = useState(false);
 
   useEffect(()=>{
     const socket = io("http://localhost:5000");
 
     socket.on("connect",()=>{
       console.log("Connected to Socket.IO:", socket.id);
+      setIsConnected(true);
     });
+
+    socket.on("disconnect",()=>{
+      console.log("Disconnected from Socket.IO");
+      setIsConnected(false);
+    });
+
+    socket.on("connect_error", () => {
+      setIsConnected(false);
+    });
+
+    socket.on("equipmentAdded", (newEquipment)=>{
+      setEquipment((prevEquipment)=>[
+        ...prevEquipment,
+        newEquipment
+      ]);
+    });
+
+    socket.on("equipmentUpdated",(updatedEquipment)=>{
+      setEquipment((prevEquipment)=>
+        prevEquipment.map((item)=>
+          item._id === updatedEquipment._id ? updatedEquipment : item
+        )
+      );
+    });
+
+    socket.on("equipmentDeleted",(deletedId)=>{
+      setEquipment((prevEquipment)=>
+        prevEquipment.filter((item) => item._id !== deletedId)
+      );
+    })
 
     return () => {
       socket.disconnect();
@@ -110,6 +98,17 @@ function App() {
     }
   }
 
+  function handleStatusChange(id, newStatus){
+    const item = equipment.find((item) => item._id === id);
+
+    if(item){
+      handleUpdateEquipment({
+          ...item,
+          status: newStatus
+      });
+    }
+  }
+
   async function handleDeleteEquipment(id){
     const confirmDelete = window.confirm(
         "Are you sure you want to delete this equipment?"
@@ -142,13 +141,16 @@ function App() {
 
   return (
     <>
-      <Header onAddClick={() => setShowModal(true)}/>
+      <Header onAddClick={() => setShowModal(true)}
+        isConnected={isConnected}
+      />
       <Dashboard 
         equipment={equipment}
         onEdit={(item) => {
           setEditingEquipment(item);
           setShowModal(true);
         }}
+        onStatusChange={handleStatusChange}
         onDelete={handleDeleteEquipment}
       />
 
@@ -170,7 +172,11 @@ function App() {
               if(!response.ok){
                 throw new Error(data.message || "Failed to add equipment");
               }
-              setEquipment([...equipment, newEquipment])
+              setEquipment((prevEquipment) =>
+                prevEquipment.some((item) => item._id === data._id)
+                  ? prevEquipment
+                  : [...prevEquipment, data]
+              );
 
             }catch(error){
               console.error("Error adding equipment:", error.message);

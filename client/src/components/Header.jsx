@@ -1,6 +1,6 @@
 import "./Header.css"
 
-function Header({onAddClick}){
+function Header({onAddClick,isConnected}){
     return (
         <header className="app-header">
 
@@ -11,9 +11,9 @@ function Header({onAddClick}){
 
             <div className="header-actions">
 
-                <div className="connection-status">
+                <div className={`connection-status ${isConnected ? "connected" : "disconnected"}`}>
                     <span className="status-dot"></span>
-                    <span>Live Sync Active</span>
+                    <span>{isConnected ? "Live Sync Active" : "Live Sync Offline"}</span>
                 </div>
 
                 <button className="add-equipment-btn" onClick={onAddClick}>

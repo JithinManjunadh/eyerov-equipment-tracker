@@ -1,13 +1,13 @@
 import { useState } from "react";
 import "./EquipmentTable.css";
 
-function EquipmentTable({equipment,onEdit,onDelete}) {
+function EquipmentTable({equipment,onEdit,onDelete,onStatusChange}) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("All");
 
   const searchedEquipment  = equipment.filter((item) =>
     item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.equipmentId.toLowerCase().includes(searchTerm.toLowerCase()) ||
     item.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (item.notes || "").toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -18,51 +18,56 @@ function EquipmentTable({equipment,onEdit,onDelete}) {
 
   return (
     <div className="equipment-container">
-        <div className="equipment-search">
-            <input
-                type="text"
-                placeholder="Search by equipment name, ID, type..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-            />
-        </div>
+        <div className="equipment-toolbar">
+            <div className="equipment-search">
+                <input
+                    type="text"
+                    placeholder="Search by equipment name, ID, type..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
+            </div>
 
-        <div className="equipment-filter">
-            <button
-                className={selectedStatus === "All" ? "active" : ""}
-                onClick={() => setSelectedStatus("All")}
-            >
+
+            <div className="equipment-filter">
+                <button
+                    className={selectedStatus === "All" ? "active" : ""}
+                    onClick={() => setSelectedStatus("All")}
+                >
                 All
-            </button>
+                </button>
 
-            <button
-                className={selectedStatus === "Operational" ? "active" : ""}
-                onClick={() => setSelectedStatus("Operational")}
-            >
+                <button
+                    className={selectedStatus === "Operational" ? "active" : ""}
+                    onClick={() => setSelectedStatus("Operational")}
+                >
                 Operational
-            </button>
+                </button>
 
-            <button
-                className={selectedStatus === "Deployed" ? "active" : ""}
-                onClick={() => setSelectedStatus("Deployed")}
-            >
+                <button
+                    className={selectedStatus === "Deployed" ? "active" : ""}
+                    onClick={() => setSelectedStatus("Deployed")}
+                >
                 Deployed
-            </button>
+                </button>
 
-            <button
-                className={selectedStatus === "Maintenance" ? "active" : ""}
-                onClick={() => setSelectedStatus("Maintenance")}
-            >
+                <button
+                    className={selectedStatus === "Maintenance" ? "active" : ""}
+                    onClick={() => setSelectedStatus("Maintenance")}
+                >
                 Maintenance
-            </button>
+                </button>
 
-            <button
-                className={selectedStatus === "Offline" ? "active" : ""}
-                onClick={() => setSelectedStatus("Offline")}
-            >
+                <button
+                    className={selectedStatus === "Offline" ? "active" : ""}
+                    onClick={() => setSelectedStatus("Offline")}
+                >
                 Offline
-            </button>
+                </button>
+            </div>
+
         </div>
+
 
         <div className="equipment-table">
             <table>
@@ -89,11 +94,18 @@ function EquipmentTable({equipment,onEdit,onDelete}) {
                         <tr key={item._id}>
                             <td>{item.equipmentId}</td>
                             <td>{item.name}</td>
-                            <td>{item.type}</td>
+                            <td><span className="type-badge">{item.type}</span></td>
                             <td>
-                                <span className={`status-badge ${item.status.toLowerCase()}`}>
-                                    {item.status}
-                                </span>
+                                <select
+                                    className={`status-badge ${item.status.toLowerCase()}`}
+                                    value={item.status}
+                                    onChange={(e) => onStatusChange(item._id, e.target.value)}
+                                >
+                                    <option value="Operational">Operational</option>
+                                    <option value="Deployed">Deployed</option>
+                                    <option value="Maintenance">Maintenance</option>
+                                    <option value="Offline">Offline</option>
+                                </select>
                             </td>
                             <td>{new Date(item.updatedAt).toLocaleDateString()}</td>
                             <td>

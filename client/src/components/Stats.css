@@ -19,11 +19,27 @@
   font-weight: 500;
 }
 
-.stat-card p{
+
+.stat-card p {
   font-size: 28px;
   font-weight: 700;
-  color: #0f172a;
   margin: 12px 0 6px;
+}
+
+.stat-card p.total {
+  color: #0f172a;
+}
+
+.stat-card p.operational {
+  color: #16a34a;
+}
+
+.stat-card p.deployed {
+  color: #2563eb;
+}
+
+.stat-card p.maintenance {
+  color: #d97706;
 }
 
 .stat-card span{

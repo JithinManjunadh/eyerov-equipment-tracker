@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 32px;
+  padding: 12px 32px;
   background-color: #ffffff;
   border-bottom: 1px solid #e2e8f0;
 }
@@ -17,6 +17,7 @@
   font-size: 22px;
   font-weight: 700;
   color: #4f46e5;
+  margin: 0;
 }
 
 .header-logo span {
@@ -27,26 +28,45 @@
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
 }
 
 .connection-status {
   display: flex;
   align-items: center;
-  gap: 18px;
-  font-size: 13px;
-  color: #16a34a;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid #bbf7d0;
+  border-radius: 20px;
+  background-color: #f0fdf4;
+  font-size: 12px;
+  color: #15803d;
+  white-space: nowrap;
 }
 
 .status-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background-color: #22c55e;
 }
 
+.connection-status.connected .status-dot {
+  background-color: #22c55e;
+}
+
+.connection-status.disconnected {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.connection-status.disconnected .status-dot {
+  background-color: #ef4444;
+}
+
 .add-equipment-btn {
-  padding: 10px 16px;
+  padding: 9px 16px;
   border: none;
   border-radius: 8px;
   background-color: #4f46e5;

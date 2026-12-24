@@ -6,9 +6,18 @@
   overflow: hidden;
 }
 
-/* Search */
+
+.equipment-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
 .equipment-search {
-  padding: 16px 20px 12px;
+  flex: 1;
+  max-width: 400px;
 }
 
 .equipment-search input {
@@ -26,12 +35,10 @@
   border-color: #6366f1;
 }
 
-/* Filters */
 .equipment-filter {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 0 20px 16px;
 }
 
 .equipment-filter button {
@@ -60,13 +67,6 @@
   background: #4338ca;
 }
 
-.equipment-filter button.active {
-  background: #4f46e5;
-  border-color: #4f46e5;
-  color: #ffffff;
-}
-
-/* Table */
 .equipment-table {
   width: 100%;
   overflow-x: auto;
@@ -110,7 +110,7 @@
   font-size: 12px;
 }
 
-/* Action buttons */
+
 .equipment-table td button {
   margin-right: 12px;
   background: none;
@@ -127,16 +127,30 @@
   color: #dc2626;
 }
 
+.type-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 500;
+}
 
-/* Status badges */
+
 .status-badge {
   display: inline-block;
+  border: none;
   padding: 5px 10px;
   border-radius: 20px;
   font-size: 11px;
   font-weight: 600;
 }
 
+.status-badge option {
+  background-color: #f1f5f9;
+  color: #475569;
+}
 .status-badge.operational {
   background: #dcfce7;
   color: #15803d;
