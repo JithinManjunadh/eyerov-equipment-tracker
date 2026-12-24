@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState,useEffect} from 'react';
 import { io } from "socket.io-client";
-import { Routes, Route, useNavigate } from "react-router-dom";
+import {Routes,Route,Navigate,useNavigate} from "react-router-dom";
 import Login from "./components/Login";
 import Signup from "./components/Signup";
 import './App.css';
@@ -16,6 +16,9 @@ function App() {
   const [equipment, setEquipment] = useState([]);
   const [editingEquipment, setEditingEquipment] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
+  const [user, setUser] = useState(() => {
+    return JSON.parse(localStorage.getItem("user"));
+  });
 
   useEffect(()=>{
     const socket = io("http://localhost:5000");
@@ -145,57 +148,71 @@ function App() {
 
   }
 
-return (
+  function handleLogout(){
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    setUser(null);
+    navigate("/login");
+  }
+
+return(
     <Routes>
       <Route path="/" element={
-        <>
-          <Header onAddClick={() => setShowModal(true)}
-            onLoginClick={() => navigate("/login")}
-            isConnected={isConnected}
-          />
-          <Dashboard 
-            equipment={equipment}
-            onEdit={(item) => {
-              setEditingEquipment(item);
-              setShowModal(true);
-            }}
-            onStatusChange={handleStatusChange}
-            onDelete={handleDeleteEquipment}
-          />
-
-          {showModal && (
-            <EquipmentModal
-              onClose={() => setShowModal(false)}
-              onAddEquipment={async (newEquipment)=>{
-                try{
-                  const response = await fetch("http://localhost:5000/api/equipment",{
-                    method:"POST",
-                    headers:{
-                      "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify(newEquipment)
-                  });
-
-                  const data = await response.json();
-
-                  if(!response.ok){
-                    throw new Error(data.message || "Failed to add equipment");
-                  }
-                  setEquipment((prevEquipment) =>
-                    prevEquipment.some((item) => item._id === data._id) ? prevEquipment : [...prevEquipment, data]
-                  );
-
-                }catch(error){
-                  console.error("Error adding equipment:", error.message);
-                }
-
-                }
-              }
-              onUpdateEquipment={handleUpdateEquipment}
-              editingEquipment={editingEquipment}
+        user ? (
+          <>
+            <Header onAddClick={() => setShowModal(true)}
+              onLoginClick={() => navigate("/login")}
+              onLogout={handleLogout}
+              isConnected={isConnected}
+              user={user}
             />
-          )}
-        </>
+            <Dashboard 
+              equipment={equipment}
+              onEdit={(item) => {
+                setEditingEquipment(item);
+                setShowModal(true);
+              }}
+              onStatusChange={handleStatusChange}
+              onDelete={handleDeleteEquipment}
+            />
+
+            {showModal && (
+              <EquipmentModal
+                onClose={() => setShowModal(false)}
+                onAddEquipment={async (newEquipment)=>{
+                  try{
+                    const response = await fetch("http://localhost:5000/api/equipment",{
+                      method:"POST",
+                      headers:{
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify(newEquipment)
+                    });
+
+                    const data = await response.json();
+
+                    if(!response.ok){
+                      throw new Error(data.message || "Failed to add equipment");
+                    }
+                    setEquipment((prevEquipment) =>
+                      prevEquipment.some((item) => item._id === data._id) ? prevEquipment : [...prevEquipment, data]
+                    );
+
+                  }catch(error){
+                    console.error("Error adding equipment:", error.message);
+                  }
+
+                  }
+                }
+                onUpdateEquipment={handleUpdateEquipment}
+                editingEquipment={editingEquipment}
+              />
+            )}
+          </>
+        ) : (
+          <Navigate to="/login" replace />
+        )
       } />
 
       <Route path="/login" element={<Login />} />
@@ -203,6 +220,7 @@ return (
     </Routes>
   );
 }
+
 
 
 export default App;

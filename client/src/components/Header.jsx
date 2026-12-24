@@ -1,6 +1,6 @@
 import "./Header.css"
 
-function Header({onAddClick,isConnected,onLoginClick }){
+function Header({onAddClick,isConnected,onLoginClick,user,onLogout}){
     return (
         <header className="app-header">
 
@@ -16,7 +16,16 @@ function Header({onAddClick,isConnected,onLoginClick }){
                     <span>{isConnected ? "Live Sync Active" : "Live Sync Offline"}</span>
                 </div>
 
-                <button className="login-btn" onClick={onLoginClick}> Login </button>
+                {user? (
+                    <>
+                        <span>Welcome, {user.name}</span>
+                        <button className="login-btn" onClick={onLogout}>Logout</button>
+                    </>
+                ):(
+                   <button className="login-btn" onClick={onLoginClick}>
+                        Login
+                   </button> 
+                )}
 
                 <button className="add-equipment-btn" onClick={onAddClick}>
                     + Add Equipment
