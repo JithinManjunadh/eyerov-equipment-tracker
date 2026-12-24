@@ -1,11 +1,17 @@
 import { useState, useEffect } from 'react';
 import { io } from "socket.io-client";
+import { Routes, Route, useNavigate } from "react-router-dom";
+import Login from "./components/Login";
+import Signup from "./components/Signup";
 import './App.css';
 import Header from './components/Header';
 import Dashboard from './components/Dashboard';
 import EquipmentModal from './components/EquipmentModal';
 
+
+
 function App() {
+  const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
   const [equipment, setEquipment] = useState([]);
   const [editingEquipment, setEditingEquipment] = useState(null);
@@ -139,57 +145,64 @@ function App() {
 
   }
 
-  return (
-    <>
-      <Header onAddClick={() => setShowModal(true)}
-        isConnected={isConnected}
-      />
-      <Dashboard 
-        equipment={equipment}
-        onEdit={(item) => {
-          setEditingEquipment(item);
-          setShowModal(true);
-        }}
-        onStatusChange={handleStatusChange}
-        onDelete={handleDeleteEquipment}
-      />
+return (
+    <Routes>
+      <Route path="/" element={
+        <>
+          <Header onAddClick={() => setShowModal(true)}
+            onLoginClick={() => navigate("/login")}
+            isConnected={isConnected}
+          />
+          <Dashboard 
+            equipment={equipment}
+            onEdit={(item) => {
+              setEditingEquipment(item);
+              setShowModal(true);
+            }}
+            onStatusChange={handleStatusChange}
+            onDelete={handleDeleteEquipment}
+          />
 
-      {showModal && (
-        <EquipmentModal
-          onClose={() => setShowModal(false)}
-          onAddEquipment={async (newEquipment)=>{
-            try{
-              const response = await fetch("http://localhost:5000/api/equipment",{
-                method:"POST",
-                headers:{
-                  "Content-Type": "application/json"
-                },
-                body: JSON.stringify(newEquipment)
-              });
+          {showModal && (
+            <EquipmentModal
+              onClose={() => setShowModal(false)}
+              onAddEquipment={async (newEquipment)=>{
+                try{
+                  const response = await fetch("http://localhost:5000/api/equipment",{
+                    method:"POST",
+                    headers:{
+                      "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(newEquipment)
+                  });
 
-              const data = await response.json();
+                  const data = await response.json();
 
-              if(!response.ok){
-                throw new Error(data.message || "Failed to add equipment");
+                  if(!response.ok){
+                    throw new Error(data.message || "Failed to add equipment");
+                  }
+                  setEquipment((prevEquipment) =>
+                    prevEquipment.some((item) => item._id === data._id) ? prevEquipment : [...prevEquipment, data]
+                  );
+
+                }catch(error){
+                  console.error("Error adding equipment:", error.message);
+                }
+
+                }
               }
-              setEquipment((prevEquipment) =>
-                prevEquipment.some((item) => item._id === data._id)
-                  ? prevEquipment
-                  : [...prevEquipment, data]
-              );
+              onUpdateEquipment={handleUpdateEquipment}
+              editingEquipment={editingEquipment}
+            />
+          )}
+        </>
+      } />
 
-            }catch(error){
-              console.error("Error adding equipment:", error.message);
-            }
-
-            }
-          }
-          onUpdateEquipment={handleUpdateEquipment}
-          editingEquipment={editingEquipment}
-        />
-      )}
-    </>
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+    </Routes>
   );
 }
+
 
 export default App;
