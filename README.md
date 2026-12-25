@@ -41,7 +41,6 @@ equipment-tracker/
 │   ├── src/
 │   │   ├── assets/
 │   │   ├── components/
-│   │   ├── pages/
 │   │   ├── App.jsx
 │   │   ├── main.jsx
 │   │   └── index.css
