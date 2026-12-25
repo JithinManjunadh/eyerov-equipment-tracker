@@ -2,7 +2,7 @@ import {useState} from "react";
 import {Link,useNavigate} from "react-router-dom";
 import "./Login.css";
 
-function Login(){
+function Login({onLoginSuccess}){
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
@@ -28,7 +28,8 @@ function Login(){
             // console.log(data);
             localStorage.setItem("token", data.token);
             localStorage.setItem("user", JSON.stringify(data.user));
-            
+
+            onLoginSuccess(data.user);        
             navigate("/");
         }catch(error){
             alert(error.message);

@@ -21,7 +21,11 @@ function App() {
   });
 
   useEffect(()=>{
-    const socket = io("http://localhost:5000");
+    const socket = io("http://localhost:5000",{
+      auth: {
+        token: localStorage.getItem("token")
+      }
+    });
 
     socket.on("connect",()=>{
       console.log("Connected to Socket.IO:", socket.id);
@@ -64,10 +68,20 @@ function App() {
   },[]);
 
   useEffect(()=>{
+    if (!user) return;
+
     async function fetchEquipment(){
       try{
-        const response = await fetch("http://localhost:5000/api/equipment");
+        const response = await fetch("http://localhost:5000/api/equipment",{
+          headers:{
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          }
+        });
         const data = await response.json();
+
+        if(!response.ok){
+          throw new Error(data.message || "Failed to fetch equipment");
+        }
 
         setEquipment(data);
       }catch(error){
@@ -75,7 +89,7 @@ function App() {
       }
     }
     fetchEquipment();
-  },[]);
+  },[user]);
 
 
   async function handleUpdateEquipment(updatedEquipment){
@@ -85,7 +99,8 @@ function App() {
         {
           method:"PUT",
           headers:{
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`
           },
           body: JSON.stringify(updatedEquipment)
         }
@@ -127,11 +142,14 @@ function App() {
         const response = await fetch(
           `http://localhost:5000/api/equipment/${id}`,
           {
-            method:"DELETE"
+            method:"DELETE",
+            headers:{
+              Authorization: `Bearer ${localStorage.getItem("token")}`
+            }
           }
         );
 
-        const data = response.json();
+        const data = await response.json();
 
         if(!response.ok){
           throw new Error(data.message || "Failed to delete equipment");
@@ -161,7 +179,10 @@ return(
       <Route path="/" element={
         user ? (
           <>
-            <Header onAddClick={() => setShowModal(true)}
+            <Header onAddClick={() => {
+              setEditingEquipment(null);
+              setShowModal(true);
+            }}
               onLoginClick={() => navigate("/login")}
               onLogout={handleLogout}
               isConnected={isConnected}
@@ -179,13 +200,17 @@ return(
 
             {showModal && (
               <EquipmentModal
-                onClose={() => setShowModal(false)}
+                onClose={() => {
+                  setShowModal(false);
+                  setEditingEquipment(null);
+                }}
                 onAddEquipment={async (newEquipment)=>{
                   try{
                     const response = await fetch("http://localhost:5000/api/equipment",{
                       method:"POST",
                       headers:{
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
                       },
                       body: JSON.stringify(newEquipment)
                     });
@@ -215,7 +240,7 @@ return(
         )
       } />
 
-      <Route path="/login" element={<Login />} />
+      <Route path="/login" element={<Login onLoginSuccess={(loggedInUser) => setUser(loggedInUser)} />} />
       <Route path="/signup" element={<Signup />} />
     </Routes>
   );

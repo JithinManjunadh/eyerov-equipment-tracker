@@ -1,5 +1,6 @@
 const express = require('express');
 const authRoutes = require("./routes/authRoutes");
+const jwt = require("jsonwebtoken");
 
 const http = require("http");
 const { Server } = require("socket.io");
@@ -37,6 +38,24 @@ async function startServer(){
     });
     
     app.set("io", io);
+
+    io.use((socket, next) => {
+        const token = socket.handshake.auth.token;
+
+        if (!token) {
+            return next(new Error("Authentication required"));
+        }
+
+        try {
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+            socket.user = decoded;
+
+            next();
+        } catch (error) {
+            next(new Error("Invalid or expired token"));
+        }
+    });
 
     io.on("connection",(socket)=>{
         console.log("A client connected:", socket.id);

@@ -33,6 +33,8 @@ function EquipmentModal({onClose,onAddEquipment,onUpdateEquipment,editingEquipme
 
             };
 
+        // console.log("Submitting new equipment:", newEquipment);    
+
         onAddEquipment(newEquipment);
         }
 

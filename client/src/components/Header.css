@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 32px;
+  padding: 12px 75px;
   background-color: #ffffff;
   border-bottom: 1px solid #e2e8f0;
 }
@@ -21,7 +21,8 @@
 }
 
 .header-logo span {
-  font-size: 13px;
+  font-size: 16px;
+  font-weight: 500;
   color: #64748b;
 }
 
@@ -29,6 +30,16 @@
   display: flex;
   align-items: center;
   gap: 20px;
+}
+
+.header-logo .connection-status span {
+  font-size: 11px;
+}
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
 .connection-status {
