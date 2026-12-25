@@ -6,7 +6,6 @@
   overflow: hidden;
 }
 
-
 .equipment-toolbar {
   display: flex;
   align-items: center;
@@ -125,6 +124,12 @@
 
 .equipment-table td button:last-child {
   color: #dc2626;
+}
+
+.form-error {
+    color: #dc2626;
+    font-size: 13px;
+    margin-bottom: 12px;
 }
 
 .type-badge {

@@ -9,7 +9,6 @@ import Dashboard from './components/Dashboard';
 import EquipmentModal from './components/EquipmentModal';
 
 
-
 function App() {
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
@@ -21,6 +20,8 @@ function App() {
   });
 
   useEffect(()=>{
+    if (!user) return;
+
     const socket = io("http://localhost:5000",{
       auth: {
         token: localStorage.getItem("token")
@@ -65,7 +66,7 @@ function App() {
     return () => {
       socket.disconnect();
     };
-  },[]);
+  },[user]);
 
   useEffect(()=>{
     if (!user) return;
@@ -77,6 +78,12 @@ function App() {
             Authorization: `Bearer ${localStorage.getItem("token")}`
           }
         });
+
+        if(response.status===401){
+          handleLogout();
+          return;
+        }
+
         const data = await response.json();
 
         if(!response.ok){
@@ -105,6 +112,12 @@ function App() {
           body: JSON.stringify(updatedEquipment)
         }
       );
+
+      if(response.status===401){
+          handleLogout();
+          return;
+      }
+        
       const data = await response.json();
 
       if(!response.ok){
@@ -118,7 +131,8 @@ function App() {
       );
 
     }catch(error){
-      console.error("Error updating equipment:", error.message);
+      throw error;
+      // console.error("Error updating equipment:", error.message);
     }
   }
 
@@ -148,6 +162,11 @@ function App() {
             }
           }
         );
+
+        if(response.status===401){
+          handleLogout();
+          return;
+        }
 
         const data = await response.json();
 
@@ -215,6 +234,11 @@ return(
                       body: JSON.stringify(newEquipment)
                     });
 
+                    if(response.status===401){
+                      handleLogout();
+                      return;
+                    }
+
                     const data = await response.json();
 
                     if(!response.ok){
@@ -225,7 +249,8 @@ return(
                     );
 
                   }catch(error){
-                    console.error("Error adding equipment:", error.message);
+                    throw error;
+                    // console.error("Error adding equipment:", error.message);
                   }
 
                   }

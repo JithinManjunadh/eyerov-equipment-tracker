@@ -12,36 +12,29 @@ function EquipmentModal({onClose,onAddEquipment,onUpdateEquipment,editingEquipme
             notes:""
         }
     );
+    const [error, setError] = useState("");
 
-    function handleSubmit(e){
+    async function handleSubmit(e){
         
         e.preventDefault();
+        setError("");
 
-        if (editingEquipment) {
-        onUpdateEquipment({
-            ...editingEquipment,
-            ...formData,
-            updatedAt: new Date().toLocaleDateString("en-US", {
-                month: "short",
-                day: "2-digit",
-                year: "numeric",
-            })
-        });
-        } else {
-            const newEquipment = {
-                ...formData,
-
-            };
-
-        // console.log("Submitting new equipment:", newEquipment);    
-
-        onAddEquipment(newEquipment);
+        try{
+            if(editingEquipment){
+                await onUpdateEquipment({
+                    ...editingEquipment,
+                    ...formData
+                });
+            }else{
+                await onAddEquipment({...formData});
+            }
+            onClose();
+        }catch(error){
+            setError(error.message);
         }
-
-        onClose();
     }
 
-    return (
+    return(
         <div className="modal-overlay">
             <div className="modal-content">
 
@@ -51,6 +44,7 @@ function EquipmentModal({onClose,onAddEquipment,onUpdateEquipment,editingEquipme
                 </div>
 
                 <form onSubmit={handleSubmit}>
+                    {error && (<p className="form-error">{error}</p>)}
                     <div className="form-group">
                         <label>Equipment ID:</label>
                         <input
@@ -70,6 +64,7 @@ function EquipmentModal({onClose,onAddEquipment,onUpdateEquipment,editingEquipme
                         <input type="text" placeholder="Enter equipment name" value={formData.name} onChange={(e) => 
                             setFormData({...formData,name:e.target.value})
                         }
+                        required
                         />
                     </div>
 
@@ -80,6 +75,7 @@ function EquipmentModal({onClose,onAddEquipment,onUpdateEquipment,editingEquipme
                             onChange={(e)=>
                                 setFormData({...formData,type:e.target.value})
                             }
+                            required
                         >
                             <option value="">Select Equipment Type</option>
                             <option>ROV</option>

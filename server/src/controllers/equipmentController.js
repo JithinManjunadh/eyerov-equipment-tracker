@@ -20,6 +20,12 @@ const addEquipment = async(req,res)=> {
 
         res.status(201).json(equipment);
     }catch(error){
+        if(error.code === 11000){
+            return res.status(400).json({
+                message: "Equipment ID already exists. Please use a different ID."
+            });
+        }
+
         res.status(400).json({message:error.message});
     }
 }
@@ -51,7 +57,7 @@ const deleteEquipment = async(req,res) =>{
         const equipment = await Equipment.findByIdAndDelete(req.params.id);
 
         if(!equipment){
-            return json.status(404).json({message:"Equipment not found"});
+            return res.status(404).json({message:"Equipment not found"});
         }
  
         const io = req.app.get("io");
