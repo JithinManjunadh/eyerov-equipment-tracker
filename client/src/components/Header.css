@@ -91,3 +91,26 @@
 .add-equipment-btn:hover {
   background-color: #4338ca;
 }
+
+.login-btn {
+  padding: 9px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.login-btn:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.header-actions > span {
+  font-size: 14px;
+  font-weight: 500;
+  color: #475569;
+}
