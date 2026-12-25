@@ -42,11 +42,10 @@ function App() {
       setIsConnected(false);
     });
 
-    socket.on("equipmentAdded", (newEquipment)=>{
-      setEquipment((prevEquipment)=>[
-        ...prevEquipment,
-        newEquipment
-      ]);
+    socket.on("equipmentAdded", (added)=>{
+      setEquipment((prev)=>
+        prev.some((i) => i._id === added._id) ? prev : [...prev, added]
+      );
     });
 
     socket.on("equipmentUpdated",(updatedEquipment)=>{
@@ -100,40 +99,34 @@ function App() {
 
 
   async function handleUpdateEquipment(updatedEquipment){
-    try{
-      const response = await fetch(
-        `http://localhost:5000/api/equipment/${updatedEquipment._id}`,
-        {
-          method:"PUT",
-          headers:{
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("token")}`
-          },
-          body: JSON.stringify(updatedEquipment)
-        }
-      );
-
-      if(response.status===401){
-          handleLogout();
-          return;
+    const response = await fetch(
+      `http://localhost:5000/api/equipment/${updatedEquipment._id}`,
+      {
+        method:"PUT",
+        headers:{
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`
+        },
+        body: JSON.stringify(updatedEquipment)
       }
-        
-      const data = await response.json();
+    );
 
-      if(!response.ok){
-        throw new Error(data.message || "Failed to update equipment");
-      }
-
-      setEquipment((prevEquipment)=>
-        prevEquipment.map((item) => 
-          item._id == data._id ? data:item
-        )
-      );
-
-    }catch(error){
-      throw error;
-      // console.error("Error updating equipment:", error.message);
+    if(response.status===401){
+      handleLogout();
+      return;
     }
+        
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(data.message || "Failed to update equipment");
+    }
+
+    setEquipment((prevEquipment)=>
+      prevEquipment.map((item) => 
+        item._id === data._id ? data:item
+      )
+    );
   }
 
   function handleStatusChange(id, newStatus){
@@ -143,7 +136,7 @@ function App() {
       handleUpdateEquipment({
           ...item,
           status: newStatus
-      });
+      }).catch((error) => alert(error.message));
     }
   }
 
@@ -224,7 +217,6 @@ return(
                   setEditingEquipment(null);
                 }}
                 onAddEquipment={async (newEquipment)=>{
-                  try{
                     const response = await fetch("http://localhost:5000/api/equipment",{
                       method:"POST",
                       headers:{
@@ -247,12 +239,6 @@ return(
                     setEquipment((prevEquipment) =>
                       prevEquipment.some((item) => item._id === data._id) ? prevEquipment : [...prevEquipment, data]
                     );
-
-                  }catch(error){
-                    throw error;
-                    // console.error("Error adding equipment:", error.message);
-                  }
-
                   }
                 }
                 onUpdateEquipment={handleUpdateEquipment}
